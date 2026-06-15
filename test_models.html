@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>GLB Test</title>
+    <style>
+        body { margin: 0; background: #111; color: white; font-family: sans-serif; }
+        #info { position: fixed; top: 10px; left: 10px; z-index: 10; background: rgba(0,0,0,0.8); padding: 15px; border-radius: 8px; max-width: 500px; font-size: 13px; }
+        #info p { margin: 4px 0; }
+        .ok { color: #0f0; }
+        .err { color: #f00; }
+        .warn { color: #ff0; }
+        canvas { display: block; width: 100vw; height: 100vh; }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <p><strong>GLB Model Test Page</strong></p>
+        <p id="log-three">Checking Three.js...</p>
+        <p id="log-gltf">Checking GLTFLoader...</p>
+        <p id="log-load1">Loading confession_of_love.glb...</p>
+        <p id="log-load2">Loading The_Mortality_of_Love.glb...</p>
+    </div>
+    <canvas id="c"></canvas>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script>
+        const log = (id, msg, cls) => {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.className = cls || '';
+        };
+
+        // Check Three.js
+        if (typeof THREE !== 'undefined') {
+            log('log-three', 'Three.js r' + THREE.REVISION + ' loaded OK', 'ok');
+        } else {
+            log('log-three', 'THREE is undefined!', 'err');
+        }
+
+        // Check GLTFLoader
+        if (typeof THREE !== 'undefined' && THREE.GLTFLoader) {
+            log('log-gltf', 'GLTFLoader available OK', 'ok');
+        } else {
+            log('log-gltf', 'GLTFLoader NOT found! Trying fallback...', 'warn');
+        }
+
+        // Setup scene
+        const canvas = document.getElementById('c');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.01, 1000);
+        camera.position.set(0, 1, 5);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setClearColor(0x222222);
+        renderer.outputEncoding = THREE.sRGBEncoding;
+
+        // Lights
+        scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+        const dl = new THREE.DirectionalLight(0xffffff, 2);
+        dl.position.set(5, 10, 7);
+        scene.add(dl);
+        const dl2 = new THREE.DirectionalLight(0xffffff, 1);
+        dl2.position.set(-5, 5, -5);
+        scene.add(dl2);
+
+        // Add a red cube so we know the scene renders at all
+        const cube = new THREE.Mesh(
+            new THREE.BoxGeometry(0.3, 0.3, 0.3),
+            new THREE.MeshStandardMaterial({ color: 0xff0000 })
+        );
+        cube.position.set(0, 3, 0);
+        scene.add(cube);
+
+        // Grid helper
+        scene.add(new THREE.GridHelper(10, 10, 0x444444, 0x333333));
+
+        // Load models
+        const loader = new THREE.GLTFLoader();
+
+        function getMeshBounds(root) {
+            root.updateMatrixWorld(true);
+            const box = new THREE.Box3();
+            let hasMesh = false;
+            root.traverse(function(child) {
+                if (child.isMesh && child.geometry) {
+                    child.geometry.computeBoundingBox();
+                    const mb = child.geometry.boundingBox.clone();
+                    mb.applyMatrix4(child.matrixWorld);
+                    if (!hasMesh) { box.copy(mb); hasMesh = true; }
+                    else { box.union(mb); }
+                }
+            });
+            if (!hasMesh) box.setFromObject(root);
+            return box;
+        }
+
+        // Model 1 - confession
+        loader.load('confession_of_love.glb', (gltf) => {
+            const m = gltf.scene;
+            const box = getMeshBounds(m);
+            const size = box.getSize(new THREE.Vector3());
+            const center = box.getCenter(new THREE.Vector3());
+            
+            m.position.set(-center.x, -center.y, -center.z);
+            const maxD = Math.max(size.x, size.y, size.z);
+            const s = maxD > 0 ? 2 / maxD : 1;
+            
+            const g = new THREE.Group();
+            g.scale.set(s, s, s);
+            g.position.set(-1.5, 0, 0);
+            g.add(m);
+            scene.add(g);
+
+            let meshCount = 0;
+            m.traverse(c => { if (c.isMesh) meshCount++; });
+            
+            log('log-load1', 'confession_of_love.glb LOADED! Meshes: ' + meshCount + ', Size: ' + size.x.toFixed(2) + 'x' + size.y.toFixed(2) + 'x' + size.z.toFixed(2) + ', Scale: ' + s.toFixed(4), 'ok');
+        }, (xhr) => {
+            if (xhr.total) log('log-load1', 'Loading confession... ' + Math.round(xhr.loaded/xhr.total*100) + '%', 'warn');
+        }, (err) => {
+            log('log-load1', 'FAILED: ' + err.message, 'err');
+            console.error('Model 1 error:', err);
+        });
+
+        // Model 2 - skeleton
+        loader.load('The_Mortality_of_Love.glb', (gltf) => {
+            const m = gltf.scene;
+            const box = getMeshBounds(m);
+            const size = box.getSize(new THREE.Vector3());
+            const center = box.getCenter(new THREE.Vector3());
+
+            m.position.set(-center.x, -center.y, -center.z);
+            const maxD = Math.max(size.x, size.y, size.z);
+            const s = maxD > 0 ? 2 / maxD : 1;
+
+            const g = new THREE.Group();
+            g.scale.set(s, s, s);
+            g.position.set(1.5, 0, 0);
+            g.add(m);
+            scene.add(g);
+
+            let meshCount = 0;
+            m.traverse(c => { if (c.isMesh) meshCount++; });
+
+            log('log-load2', 'The_Mortality_of_Love.glb LOADED! Meshes: ' + meshCount + ', Size: ' + size.x.toFixed(2) + 'x' + size.y.toFixed(2) + 'x' + size.z.toFixed(2) + ', Scale: ' + s.toFixed(4), 'ok');
+        }, (xhr) => {
+            if (xhr.total) log('log-load2', 'Loading skeleton... ' + Math.round(xhr.loaded/xhr.total*100) + '%', 'warn');
+        }, (err) => {
+            log('log-load2', 'FAILED: ' + err.message, 'err');
+            console.error('Model 2 error:', err);
+        });
+
+        // Animate
+        function animate() {
+            requestAnimationFrame(animate);
+            cube.rotation.x += 0.01;
+            cube.rotation.y += 0.01;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

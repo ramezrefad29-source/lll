@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eternal Love — An Immersive 3D Love Experience</title>
+    <meta name="description" content="A breathtaking, world-class 3D love experience featuring interactive hearts, particle systems, and cinematic animations powered by Three.js">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600&family=Great+Vibes&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cairo:wght@300;400;600;700&family=Outfit:wght@300;400;600;700&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div id="cursor-glow" class="cursor-glow"></div>
+    <div id="cursor-trail" class="cursor-trail"></div>
+
+    <!-- Loading Screen -->
+    <div id="loader" class="loader">
+        <div class="loader-inner">
+            <div class="loader-heart">
+                <svg viewBox="0 0 100 100" class="heart-svg">
+                    <path class="heart-path" d="M50,88 C25,65 5,50 5,30 C5,15 15,5 30,5 C40,5 48,12 50,20 C52,12 60,5 70,5 C85,5 95,15 95,30 C95,50 75,65 50,88Z"/>
+                </svg>
+            </div>
+            <div class="loader-text">
+                <span class="loader-word">Loading</span>
+                <span class="loader-dots">
+                    <span>.</span><span>.</span><span>.</span>
+                </span>
+            </div>
+            <div class="loader-bar">
+                <div class="loader-bar-fill" id="loader-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Lock Screen Overlay -->
+    <div id="lock-screen" class="lock-screen">
+        <div class="lock-card glass-card">
+            <span class="lock-icon">🔒</span>
+            <h2 class="lock-title">Passcode Gate (بوابة الدخول)</h2>
+            <p class="lock-subtitle">This experience is securely encrypted. Enter passcode to unlock:</p>
+            <div class="lock-input-group">
+                <input type="password" id="lock-password-input" placeholder="••••••••" maxlength="16">
+                <button id="lock-submit-btn" class="lock-btn">Unlock</button>
+            </div>
+            <p id="lock-error-msg" class="lock-error" style="display: none;">Incorrect passcode. Try again.</p>
+        </div>
+    </div>
+
+    <!-- Audio Toggle -->
+    <button id="audio-toggle" class="audio-toggle" aria-label="Toggle Audio">
+        <svg viewBox="0 0 24 24" class="audio-icon-on">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+        <svg viewBox="0 0 24 24" class="audio-icon-off">
+            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+        </svg>
+    </button>
+
+    <!-- Navigation -->
+    <nav id="main-nav" class="main-nav">
+        <div class="nav-logo">
+            <span class="logo-icon">♥</span>
+            <span class="logo-text">Eternal</span>
+        </div>
+        <div class="nav-links">
+            <a href="#hero" class="nav-link active" data-section="hero">Home</a>
+            <a href="#story" class="nav-link" data-section="story">Our Story</a>
+            <a href="#universe" class="nav-link" data-section="universe">Universe</a>
+            <a href="#letters" class="nav-link" data-section="letters">Letters</a>
+            <a href="#album" class="nav-link" data-section="album">Album</a>
+            <a href="#melodies" class="nav-link" data-section="melodies">Melodies</a>
+            <a href="#eternal" class="nav-link" data-section="eternal">Forever</a>
+        </div>
+        <div class="nav-indicator"></div>
+    </nav>
+
+    <!-- Section 1: Hero -->
+    <section id="hero" class="section hero-section">
+        <canvas id="hero-canvas" class="hero-canvas"></canvas>
+        <div class="hero-content">
+            <div class="hero-subtitle-top">
+                <span class="reveal-text">✦ An Immersive Experience ✦</span>
+            </div>
+            <h1 class="hero-title">
+                <span class="title-line"><span class="reveal-text">Eternal</span></span>
+                <span class="title-line title-accent"><span class="reveal-text">Love</span></span>
+            </h1>
+            <p class="hero-description">
+                <span class="reveal-text">A journey through the infinite dimensions of love,</span>
+                <span class="reveal-text">rendered in light, particles, and emotion.</span>
+            </p>
+            <div class="hero-cta">
+                <button id="enter-btn" class="cta-button">
+                    <span class="cta-text">Enter the Experience</span>
+                    <span class="cta-arrow">→</span>
+                    <div class="cta-glow"></div>
+                </button>
+            </div>
+            <div class="scroll-indicator">
+                <div class="scroll-mouse">
+                    <div class="scroll-wheel"></div>
+                </div>
+                <span class="scroll-text">Scroll to explore</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Love Story Timeline -->
+    <section id="story" class="section story-section">
+        <canvas id="story-canvas" class="section-canvas"></canvas>
+        <div class="section-header">
+            <span class="section-number">01</span>
+            <h2 class="section-title">
+                <span class="reveal-text">The Story of</span>
+                <span class="reveal-text accent">Two Souls</span>
+            </h2>
+            <div class="section-line"></div>
+        </div>
+        <div class="story-timeline">
+            <div class="timeline-item" data-index="0">
+                <div class="timeline-marker">
+                    <div class="marker-pulse"></div>
+                    <div class="marker-dot"></div>
+                </div>
+                <div class="timeline-content glass-card">
+                    <span class="timeline-label">Chapter I</span>
+                    <h3 class="timeline-title">The First Spark</h3>
+                    <p class="timeline-text">In the vast cosmos of existence, two particles of light found each other across infinite space — drawn together by a force older than time itself.</p>
+                    <div class="timeline-visual">
+                        <div class="spark-container" id="spark-1"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="timeline-item" data-index="1">
+                <div class="timeline-marker">
+                    <div class="marker-pulse"></div>
+                    <div class="marker-dot"></div>
+                </div>
+                <div class="timeline-content glass-card">
+                    <span class="timeline-label">Chapter II</span>
+                    <h3 class="timeline-title">The Gravitational Pull</h3>
+                    <p class="timeline-text">Like binary stars in an eternal dance, they began to orbit each other — their energies intertwining, creating something beautiful and new.</p>
+                    <div class="timeline-visual">
+                        <div class="spark-container" id="spark-2"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="timeline-item" data-index="2">
+                <div class="timeline-marker">
+                    <div class="marker-pulse"></div>
+                    <div class="marker-dot"></div>
+                </div>
+                <div class="timeline-content glass-card">
+                    <span class="timeline-label">Chapter III</span>
+                    <h3 class="timeline-title">The Supernova of Emotion</h3>
+                    <p class="timeline-text">When they finally merged, the universe witnessed a supernova of pure love — an explosion of light that painted galaxies with the colors of their devotion.</p>
+                    <div class="timeline-visual">
+                        <div class="spark-container" id="spark-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Love Universe -->
+    <section id="universe" class="section universe-section">
+        <canvas id="universe-canvas" class="section-canvas"></canvas>
+        <div class="section-header">
+            <span class="section-number">02</span>
+            <h2 class="section-title">
+                <span class="reveal-text">The Love</span>
+                <span class="reveal-text accent">Universe</span>
+            </h2>
+            <div class="section-line"></div>
+        </div>
+        <div class="universe-grid">
+            <div class="universe-card glass-card" data-emotion="passion">
+                <div class="card-3d-container">
+                    <div class="card-orb" style="--orb-color: #ff2d55;"></div>
+                </div>
+                <h3 class="card-title">Passion</h3>
+                <p class="card-text">The burning fire that ignites every heartbeat, transforming ordinary moments into extraordinary memories.</p>
+                <div class="card-meter">
+                    <div class="meter-fill" style="--fill: 95%; --meter-color: #ff2d55;"></div>
+                </div>
+            </div>
+            <div class="universe-card glass-card" data-emotion="devotion">
+                <div class="card-3d-container">
+                    <div class="card-orb" style="--orb-color: #bf5af2;"></div>
+                </div>
+                <h3 class="card-title">Devotion</h3>
+                <p class="card-text">An unwavering commitment that transcends the boundaries of time, space, and every challenge that life presents.</p>
+                <div class="card-meter">
+                    <div class="meter-fill" style="--fill: 100%; --meter-color: #bf5af2;"></div>
+                </div>
+            </div>
+            <div class="universe-card glass-card" data-emotion="harmony">
+                <div class="card-3d-container">
+                    <div class="card-orb" style="--orb-color: #5e5ce6;"></div>
+                </div>
+                <h3 class="card-title">Harmony</h3>
+                <p class="card-text">Two souls vibrating at the same frequency, creating a symphony that resonates through the fabric of reality.</p>
+                <div class="card-meter">
+                    <div class="meter-fill" style="--fill: 88%; --meter-color: #5e5ce6;"></div>
+                </div>
+            </div>
+            <div class="universe-card glass-card" data-emotion="eternity">
+                <div class="card-3d-container">
+                    <div class="card-orb" style="--orb-color: #ff9f0a;"></div>
+                </div>
+                <h3 class="card-title">Eternity</h3>
+                <p class="card-text">A love so profound it exists beyond the constraints of mortality — eternal, infinite, and forever expanding.</p>
+                <div class="card-meter">
+                    <div class="meter-fill" style="--fill: 100%; --meter-color: #ff9f0a;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Love Letters -->
+    <section id="letters" class="section letters-section">
+        <canvas id="letters-canvas" class="section-canvas"></canvas>
+        <div class="section-header">
+            <span class="section-number">03</span>
+            <h2 class="section-title">
+                <span class="reveal-text">Love</span>
+                <span class="reveal-text accent">Letters</span>
+            </h2>
+            <div class="section-line"></div>
+        </div>
+        <div class="letters-container">
+            <div class="letter-card glass-card" data-letter="1">
+                <div class="letter-seal">♥</div>
+                <div class="letter-content">
+                    <p class="letter-greeting">My Dearest,</p>
+                    <p class="letter-body">In every heartbeat, I find the rhythm of your name. In every sunrise, I see the warmth of your smile. You are not just my love — you are the very essence of everything beautiful in this universe.</p>
+                    <p class="letter-signature">— Forever Yours</p>
+                </div>
+                <div class="letter-particles"></div>
+            </div>
+            <div class="letter-card glass-card" data-letter="2">
+                <div class="letter-seal">✦</div>
+                <div class="letter-content">
+                    <p class="letter-greeting">To My Soulmate,</p>
+                    <p class="letter-body">Before you, I was a constellation without a sky. You gave my stars a canvas to shine upon. Together, we create a galaxy that even the gods look upon with wonder.</p>
+                    <p class="letter-signature">— With All My Heart</p>
+                </div>
+                <div class="letter-particles"></div>
+            </div>
+            <div class="letter-card glass-card" data-letter="3">
+                <div class="letter-seal">∞</div>
+                <div class="letter-content">
+                    <p class="letter-greeting">My Eternal Flame,</p>
+                    <p class="letter-body">If I could write the alphabet of love, every letter would be the first letter of your name. You are the poem I've been trying to write my entire existence, and every verse leads me back to you.</p>
+                    <p class="letter-signature">— Until the Stars Fade</p>
+                </div>
+                <div class="letter-particles"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: 3D Photo Album -->
+    <section id="album" class="section album-section">
+        <canvas id="album-canvas" class="section-canvas"></canvas>
+        <div class="section-header">
+            <span class="section-number">04</span>
+            <h2 class="section-title">
+                <span class="reveal-text">Our Love</span>
+                <span class="reveal-text accent">Album</span>
+            </h2>
+            <div class="section-line"></div>
+            <p class="album-subtitle reveal-text">A 3D book of our cherished memories</p>
+        </div>
+
+        <div class="album-wrapper" id="album-wrapper">
+            <!-- Book Scene -->
+            <div class="book-scene">
+                <div class="book" id="book-3d">
+                    <!-- Book spine -->
+                    <div class="book-spine"></div>
+                    <!-- Ribbon Bookmark -->
+                    <div class="book-ribbon"></div>
+                    <!-- Leaves will be injected by JS -->
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="book-controls">
+                <button class="book-btn book-btn-prev" id="book-prev" aria-label="Previous Page">
+                    <svg viewBox="0 0 24 24" width="20" height="20"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" fill="currentColor"/></svg>
+                    <span>Previous</span>
+                </button>
+                <div class="book-page-indicator">
+                    <span id="book-current-page">1</span>
+                    <span class="page-separator">/</span>
+                    <span id="book-total-pages">1</span>
+                </div>
+                <button class="book-btn book-btn-next" id="book-next" aria-label="Next Page">
+                    <span>Next</span>
+                    <svg viewBox="0 0 24 24" width="20" height="20"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" fill="currentColor"/></svg>
+                </button>
+            </div>
+
+            <!-- Upload Button & Write Message Button -->
+            <div class="book-upload-area">
+                <input type="file" id="album-upload" accept="image/*" hidden>
+                <div class="upload-buttons-group">
+                    <button class="upload-btn" id="upload-btn">
+                        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/></svg>
+                        <span>Add Photo & Words</span>
+                    </button>
+                    <button class="upload-btn text-page-btn" id="write-message-btn">
+                        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z" fill="currentColor"/></svg>
+                        <span>Write Message Only</span>
+                    </button>
+                </div>
+                <p class="upload-hint">Upload photos or write memories to preserve them in your eternal book</p>
+            </div>
+
+            <!-- Book Cover & Database Customizer -->
+            <div class="book-customizer glass-card">
+                <div class="customizer-column">
+                    <h4 class="customizer-title">Customize Book Cover (تخصيص الغلاف)</h4>
+                    <div class="customizer-options">
+                        <div class="option-group">
+                            <span class="option-label">Leather Base Color:</span>
+                            <div class="color-swatches">
+                                <button class="swatch active" data-color="maroon" style="background: #3c0919;" title="Royal Maroon"></button>
+                                <button class="swatch" data-color="navy" style="background: #0d1b2a;" title="Midnight Navy"></button>
+                                <button class="swatch" data-color="green" style="background: #132a13;" title="Emerald Green"></button>
+                                <button class="swatch" data-color="black" style="background: #111111;" title="Obsidian Black"></button>
+                            </div>
+                        </div>
+                        <div class="option-group">
+                            <span class="option-label">Metallic Foil Finish:</span>
+                            <div class="foil-swatches">
+                                <button class="foil-swatch active" data-foil="gold" title="Embossed Gold">Gold</button>
+                                <button class="foil-swatch" data-foil="silver" title="Embossed Silver">Silver</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="customizer-divider"></div>
+                <div class="customizer-column">
+                    <h4 class="customizer-title">100-Year Memory Backup (تصدير واستيراد)</h4>
+                    <div class="persistence-buttons">
+                        <button class="customizer-btn export-btn" id="export-book-btn">
+                            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z" fill="currentColor"/></svg>
+                            <span>Backup (.lovebook)</span>
+                        </button>
+                        <button class="customizer-btn import-btn" id="import-book-trigger">
+                            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" fill="currentColor"/></svg>
+                            <span>Restore Backup</span>
+                        </button>
+                        <input type="file" id="import-book-file" accept=".lovebook,.json" hidden>
+                    </div>
+                    <p class="backup-hint">Download a copy to preserve your book forever, or import it on any device at any time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5.5: Melodies of Our Hearts -->
+    <section id="melodies" class="section melodies-section">
+        <canvas id="melodies-canvas" class="section-canvas"></canvas>
+        <div class="section-header">
+            <span class="section-number">05</span>
+            <h2 class="section-title">
+                <span class="reveal-text">Soundtrack of</span>
+                <span class="reveal-text accent">Our Souls</span>
+            </h2>
+            <div class="section-line"></div>
+            <p class="album-subtitle reveal-text">Our special playlist, memories, and melodies</p>
+        </div>
+
+        <div class="melodies-container" id="melodies-container">
+            <!-- Left Side: Interactive Player & Rotating Disc -->
+            <div class="player-wrapper glass-card">
+                <div class="vinyl-container">
+                    <div class="vinyl-record-shadow"></div>
+                    <div class="vinyl-record" id="vinyl-record">
+                        <div class="vinyl-shine"></div>
+                        <div class="vinyl-grooves"></div>
+                        <div class="vinyl-label" id="vinyl-label"></div>
+                        <div class="vinyl-center-hole"></div>
+                    </div>
+                    <div class="vinyl-needle" id="vinyl-needle">
+                        <div class="needle-base"></div>
+                        <div class="needle-arm"></div>
+                        <div class="needle-head"></div>
+                    </div>
+                </div>
+
+                <!-- Now Playing Details -->
+                <div class="player-track-info">
+                    <h3 id="player-track-name">Select a Melody</h3>
+                    <p id="player-artist-name">No track playing</p>
+                </div>
+
+                <!-- Custom visualizer bars -->
+                <div class="player-visualizer" id="player-visualizer">
+                    <span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+
+                <!-- Sleek Audio Controls -->
+                <div class="player-controls">
+                    <button class="player-btn prev" id="player-prev" title="Previous Track">
+                        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" fill="currentColor"/></svg>
+                    </button>
+                    <button class="player-btn play-pause" id="player-play-btn" title="Play / Pause">
+                        <svg viewBox="0 0 24 24" width="24" height="24" class="play-svg"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                        <svg viewBox="0 0 24 24" width="24" height="24" class="pause-svg" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" fill="currentColor"/></svg>
+                    </button>
+                    <button class="player-btn next" id="player-next-track" title="Next Track">
+                        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 18l8.5-6L6 6zm9-12v12h2V6z" fill="currentColor"/></svg>
+                    </button>
+                </div>
+
+                <!-- Live Stream Display / YouTube Theater -->
+                <div class="youtube-theater" id="youtube-theater">
+                    <div class="theater-screen">
+                        <div class="screen-glow"></div>
+                        <div class="screen-static"></div>
+                        <div id="youtube-iframe-container"></div>
+                    </div>
+                    <p class="theater-caption">Cinematic Music Stream</p>
+                </div>
+            </div>
+
+            <!-- Right Side: Artist Selection Deck & Track List -->
+            <div class="playlist-wrapper">
+                <!-- Artist Cards Grid -->
+                <div class="artists-deck">
+                    <!-- Populated dynamically by script.js -->
+                </div>
+
+
+                <!-- Tracklist Display -->
+                <div class="tracks-card glass-card">
+                    <div class="tracks-header">
+                        <h4 id="tracklist-title">Lana Del Rey's Melodies</h4>
+                        <button class="add-song-trigger-btn" id="add-song-trigger">
+                            <svg viewBox="0 0 24 24" width="14" height="14"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/></svg>
+                            <span>Add Song</span>
+                        </button>
+                    </div>
+                    <div class="tracks-list-container">
+                        <table class="tracks-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Title</th>
+                                    <th>Duration</th>
+                                    <th>Play</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tracks-table-body">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 6: Eternal Promise -->
+    <section id="eternal" class="section eternal-section">
+        <canvas id="eternal-canvas" class="section-canvas"></canvas>
+        <div class="eternal-content">
+            <div class="couple-3d-stage" id="couple-3d-stage">
+                <canvas id="couple-canvas"></canvas>
+                <div id="eternal-bubble" class="eternal-bubble forever-theme">Forever ♥</div>
+            </div>
+            <h2 class="eternal-title">
+                <span class="reveal-text script-text">Forever & Always</span>
+            </h2>
+            <p class="eternal-quote">
+                <span class="reveal-text">"In all the world, there is no heart for me like yours.</span>
+                <span class="reveal-text">In all the world, there is no love for you like mine."</span>
+            </p>
+            <p class="eternal-author reveal-text">— Maya Angelou</p>
+            <div class="eternal-counter">
+                <div class="counter-item">
+                    <span class="counter-number" id="counter-days">∞</span>
+                    <span class="counter-label">Days of Love</span>
+                </div>
+                <div class="counter-divider"></div>
+                <div class="counter-item">
+                    <span class="counter-number" id="counter-beats">∞</span>
+                    <span class="counter-label">Heartbeats</span>
+                </div>
+                <div class="counter-divider"></div>
+                <div class="counter-item">
+                    <span class="counter-number" id="counter-stars">∞</span>
+                    <span class="counter-label">Stars Wished</span>
+                </div>
+            </div>
+            <button id="promise-btn" class="promise-button">
+                <span class="promise-text">Seal Our Promise</span>
+                <div class="promise-particles"></div>
+            </button>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <span class="footer-heart">♥</span>
+            <p class="footer-text">Crafted with infinite love</p>
+            <p class="footer-copyright">© 2026 Eternal Love Experience</p>
+        </div>
+    </footer>
+
+    <!-- Photo Caption Modal -->
+    <div id="caption-modal" class="modal-overlay">
+        <div class="modal-content glass-card">
+            <h3 class="modal-title" id="modal-title">Capture This Memory</h3>
+            <div class="modal-body">
+                <!-- Preview -->
+                <div class="modal-preview-frame" id="modal-preview-frame">
+                    <img id="modal-preview-img" src="" alt="Preview">
+                </div>
+                <!-- Inputs -->
+                <div class="modal-inputs">
+                    <div class="input-group">
+                        <label for="modal-sender-input">From (المرسل)</label>
+                        <input type="text" id="modal-sender-input" placeholder="e.g. Ahmad, Sarah..." maxlength="30">
+                    </div>
+                    <div class="input-group">
+                        <label for="modal-caption-input">Title / Caption (العنوان)</label>
+                        <input type="text" id="modal-caption-input" placeholder="e.g. Our magical evening..." maxlength="45">
+                    </div>
+                    <div class="input-group">
+                        <label for="modal-message-input">Wishes & Message (رسالة حب وتخرج)</label>
+                        <textarea id="modal-message-input" placeholder="Write your heartfelt message here..." rows="3" maxlength="250"></textarea>
+                    </div>
+                    <div class="input-group" id="modal-image-upload-group">
+                        <label>Photo / Image (الصورة)</label>
+                        <div style="display: flex; gap: 8px; align-items: center; margin-top: 4px;">
+                            <input type="file" id="modal-image-file" accept="image/*" style="display: none;">
+                            <button type="button" class="modal-btn" id="modal-image-select-btn" style="flex: 1; padding: 8px; font-size: 13px; background: rgba(255,255,255,0.08); border: 1px dashed rgba(255,255,255,0.2); border-radius: 6px; cursor: none;">Choose Image (اختيار صورة)</button>
+                            <button type="button" class="modal-btn btn-danger" id="modal-remove-image-btn" style="display: none; padding: 8px 12px; font-size: 13px; background: rgba(217, 4, 41, 0.2); border: 1px solid rgba(217, 4, 41, 0.4); color: #ff4d6d; border-radius: 6px; cursor: none;">Remove (حذف)</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="modal-date-input">Date (التاريخ)</label>
+                        <input type="text" id="modal-date-input" placeholder="e.g. June 14, 2026">
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn btn-cancel" id="modal-cancel">Cancel</button>
+                <button class="modal-btn btn-save" id="modal-save">Add to Album</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Custom Song Modal -->
+    <div id="song-modal" class="modal-overlay">
+        <div class="modal-content glass-card">
+            <h3 class="modal-title">Add Your Favorite Song (إضافة أغنيتك المفضلة)</h3>
+            <div class="modal-body">
+                <div class="modal-inputs">
+                    <div class="input-group">
+                        <label for="modal-song-artist">Artist Name (الفنان)</label>
+                        <input type="text" id="modal-song-artist" placeholder="e.g. Lana Del Rey, Wael Kfoury..." maxlength="30">
+                    </div>
+                    <div class="input-group">
+                        <label for="modal-song-name">Song Title (اسم الأغنية)</label>
+                        <input type="text" id="modal-song-name" placeholder="e.g. Summertime Sadness..." maxlength="45">
+                    </div>
+                    <div class="input-group">
+                        <label for="modal-song-duration">Duration (المدة دقيقة:ثانية)</label>
+                        <input type="text" id="modal-song-duration" placeholder="e.g. 4:25, 3:18" maxlength="5">
+                    </div>
+                    <div class="input-group">
+                        <label for="modal-song-cover">Cover Image URL (رابط صورة الغلاف)</label>
+                        <input type="url" id="modal-song-cover" placeholder="https://example.com/cover.jpg (or leave blank for theme style)">
+                    </div>
+                    <div class="input-group">
+                        <label for="modal-song-link">YouTube Video URL (رابط يوتيوب كامل)</label>
+                        <input type="url" id="modal-song-link" placeholder="https://www.youtube.com/watch?v=...">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn btn-cancel" id="song-modal-cancel">Cancel</button>
+                <button class="modal-btn btn-save" id="song-modal-save">Add Song</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js & GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
